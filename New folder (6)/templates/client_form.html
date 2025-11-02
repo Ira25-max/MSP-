@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+    {% block content %}
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-3 mb-3 border-bottom">
+        <h1 class="h2">{{ action }} Client</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{{ url_for('clients_page') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Clients
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Client Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   value="{{ client.name if client else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="industry" class="form-label">Industry *</label>
+                            <select class="form-select" id="industry" name="industry" required>
+                                <option value="">Select Industry</option>
+                                <option value="Technology" {{ 'selected' if client and client.industry == 'Technology' }}>Technology</option>
+                                <option value="Healthcare" {{ 'selected' if client and client.industry == 'Healthcare' }}>Healthcare</option>
+                                <option value="Finance" {{ 'selected' if client and client.industry == 'Finance' }}>Finance</option>
+                                <option value="Retail" {{ 'selected' if client and client.industry == 'Retail' }}>Retail</option>
+                                <option value="Manufacturing" {{ 'selected' if client and client.industry == 'Manufacturing' }}>Manufacturing</option>
+                                <option value="Legal" {{ 'selected' if client and client.industry == 'Legal' }}>Legal</option>
+                                <option value="Education" {{ 'selected' if client and client.industry == 'Education' }}>Education</option>
+                                <option value="Construction" {{ 'selected' if client and client.industry == 'Construction' }}>Construction</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="monthly_revenue" class="form-label">Monthly Revenue ($) *</label>
+                            <input type="number" step="0.01" class="form-control" id="monthly_revenue" name="monthly_revenue" 
+                                   value="{{ client.monthly_revenue if client else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="contract_value" class="form-label">Contract Value ($) *</label>
+                            <input type="number" step="0.01" class="form-control" id="contract_value" name="contract_value" 
+                                   value="{{ client.contract_value if client else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="service_tier" class="form-label">Service Tier *</label>
+                            <select class="form-select" id="service_tier" name="service_tier" required>
+                                <option value="">Select Tier</option>
+                                <option value="Basic" {{ 'selected' if client and client.service_tier == 'Basic' }}>Basic</option>
+                                <option value="Standard" {{ 'selected' if client and client.service_tier == 'Standard' }}>Standard</option>
+                                <option value="Premium" {{ 'selected' if client and client.service_tier == 'Premium' }}>Premium</option>
+                                <option value="Enterprise" {{ 'selected' if client and client.service_tier == 'Enterprise' }}>Enterprise</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="start_date" class="form-label">Start Date *</label>
+                            <input type="date" class="form-control" id="start_date" name="start_date" 
+                                   value="{{ client.start_date if client else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="end_date" class="form-label">End Date *</label>
+                            <input type="date" class="form-control" id="end_date" name="end_date" 
+                                   value="{{ client.end_date if client else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Status *</label>
+                            <select class="form-select" id="status" name="status" required>
+                                <option value="">Select Status</option>
+                                <option value="Active" {{ 'selected' if client and client.status == 'Active' }}>Active</option>
+                                <option value="Inactive" {{ 'selected' if client and client.status == 'Inactive' }}>Inactive</option>
+                                <option value="Churned" {{ 'selected' if client and client.status == 'Churned' }}>Churned</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="support_tickets" class="form-label">Support Tickets (Monthly)</label>
+                            <input type="number" class="form-control" id="support_tickets" name="support_tickets" 
+                                value="{{ client.support_tickets if client and client.support_tickets else '0' }}">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="satisfaction_score" class="form-label">Satisfaction Score (1-5)</label>
+                            <input type="number" step="0.1" min="1" max="5" class="form-control" id="satisfaction_score" 
+                                name="satisfaction_score" value="{{ client.satisfaction_score if client and client.satisfaction_score else '4.0' }}">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="account_manager" class="form-label">Account Manager</label>
+                            <input type="text" class="form-control" id="account_manager" name="account_manager" 
+                                   value="{{ client.account_manager if client else '' }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="notes" class="form-label">Notes</label>
+                    <textarea class="form-control" id="notes" name="notes" rows="3">{{ client.notes if client else '' }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save Client</button>
+                <a href="{{ url_for('clients_page') }}" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+    {% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-1 text-info">401</h1>
+    <h2 class="mb-4">Unauthorized</h2>
+    <p class="lead mb-4">Please log in to access this page.</p>
+    <a href="{{ url_for('login') }}" class="btn btn-primary">
+        <i class="bi bi-box-arrow-in-right"></i> Login
+    </a>
+</div>
+{% endblock %}

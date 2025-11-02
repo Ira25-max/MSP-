@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% if not has_software %}
+{% include 'empty_software.html' %}
+{% else %}
+<!-- Existing software table content -->
+{% endif %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-3 mb-3 border-bottom">
+    <h1 class="h2">Software Asset Management</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('add_software') }}" class="btn btn-primary me-2">
+            <i class="bi bi-plus-circle"></i> Add Software
+        </a>
+        <a href="{{ url_for('export_software') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-download"></i> Export
+        </a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="row g-3">
+        <div class="col-md-4">
+            <label for="department" class="form-label">Department</label>
+            <select class="form-select" id="department" name="department">
+                <option value="">All Departments</option>
+                <option value="IT" {{ 'selected' if filters.get('department') == 'IT' }}>IT</option>
+                <option value="Marketing" {{ 'selected' if filters.get('department') == 'Marketing' }}>Marketing</option>
+                <option value="Sales" {{ 'selected' if filters.get('department') == 'Sales' }}>Sales</option>
+                <option value="HR" {{ 'selected' if filters.get('department') == 'HR' }}>HR</option>
+                <option value="Development" {{ 'selected' if filters.get('department') == 'Development' }}>Development</option>
+                <option value="Finance" {{ 'selected' if filters.get('department') == 'Finance' }}>Finance</option>
+                <option value="Legal" {{ 'selected' if filters.get('department') == 'Legal' }}>Legal</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="category" class="form-label">Category</label>
+            <select class="form-select" id="category" name="category">
+                <option value="">All Categories</option>
+                <option value="Productivity" {{ 'selected' if filters.get('category') == 'Productivity' }}>Productivity</option>
+                <option value="Design" {{ 'selected' if filters.get('category') == 'Design' }}>Design</option>
+                <option value="CRM" {{ 'selected' if filters.get('category') == 'CRM' }}>CRM</option>
+                <option value="Communication" {{ 'selected' if filters.get('category') == 'Communication' }}>Communication</option>
+                <option value="Project Management" {{ 'selected' if filters.get('category') == 'Project Management' }}>Project Management</option>
+                <option value="Analytics" {{ 'selected' if filters.get('category') == 'Analytics' }}>Analytics</option>
+                <option value="Document Management" {{ 'selected' if filters.get('category') == 'Document Management' }}>Document Management</option>
+                <option value="Security" {{ 'selected' if filters.get('category') == 'Security' }}>Security</option>
+                <option value="Data Protection" {{ 'selected' if filters.get('category') == 'Data Protection' }}>Data Protection</option>
+            </select>
+        </div>
+        <div class="col-md-4 align-self-end">
+            <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Software</th>
+                        <th>Vendor</th>
+                        <th>Category</th>
+                        <th>Monthly Cost</th>
+                        <th>Utilization</th>
+                        <th>Department</th>
+                        <th>Renewal Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for asset in software %}
+                    <tr>
+                        <td>{{ asset.name }}</td>
+                        <td>{{ asset.vendor }}</td>
+                        <td><span class="badge bg-secondary">{{ asset.category }}</span></td>
+                        <td>${{ "{:,.2f}".format(asset.monthly_cost) }}</td>
+                        <td>
+                            {% set licenses = asset.licenses %}
+                            {% set active_users = asset.active_users %}
+                            {% set utilization = (active_users / licenses * 100) if licenses > 0 else 0 %}
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar 
+                                    {% if utilization >= 80 %}bg-success
+                                    {% elif utilization >= 60 %}bg-info
+                                    {% elif utilization >= 40 %}bg-warning
+                                    {% else %}bg-danger{% endif %}" 
+                                    role="progressbar" 
+                                    style="width: {{ utilization }}%"
+                                    aria-valuenow="{{ utilization }}" 
+                                    aria-valuemin="0" 
+                                    aria-valuemax="100">
+                                    {{ "%.1f"|format(utilization) }}%
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ active_users }}/{{ licenses }} users</small>
+                        </td>
+                        <td><span class="badge bg-primary">{{ asset.department }}</span></td>
+                        <td>
+                            {% set renewal_date = asset.renewal_date %}
+                            {% if renewal_date %}
+                                {% set days_until = renewal_date | days_until %}
+                                <span class="{% if days_until is not none and days_until < 30 %}text-danger{% elif days_until is not none and days_until < 90 %}text-warning{% endif %}">
+                                    {{ renewal_date }}
+                                    {% if days_until is not none %}
+                                        <br><small class="text-muted">({{ days_until }} days)</small>
+                                    {% endif %}
+                                </span>
+                            {% else %}
+                                <span class="text-muted">Not set</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('edit_software', asset_id=asset.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('delete_software', asset_id=asset.id) }}" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this software asset?')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

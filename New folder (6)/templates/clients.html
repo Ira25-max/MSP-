@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% if not has_clients %}
+{% include 'empty_clients.html' %}
+{% else %}
+<!-- Existing clients table content -->
+{% endif %}
+
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-3 mb-3 border-bottom">
+    <h1 class="h2">Client Management</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('add_client') }}" class="btn btn-primary me-2">
+            <i class="bi bi-plus-circle"></i> Add Client
+        </a>
+        <a href="{{ url_for('export_clients') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-download"></i> Export
+        </a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="row g-3">
+        <div class="col-md-3">
+            <label for="status" class="form-label">Status</label>
+            <select class="form-select" id="status" name="status">
+                <option value="">All Statuses</option>
+                <option value="Active" {{ 'selected' if filters.get('status') == 'Active' }}>Active</option>
+                <option value="Inactive" {{ 'selected' if filters.get('status') == 'Inactive' }}>Inactive</option>
+                <option value="Churned" {{ 'selected' if filters.get('status') == 'Churned' }}>Churned</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="industry" class="form-label">Industry</label>
+            <select class="form-select" id="industry" name="industry">
+                <option value="">All Industries</option>
+                <option value="Technology" {{ 'selected' if filters.get('industry') == 'Technology' }}>Technology</option>
+                <option value="Healthcare" {{ 'selected' if filters.get('industry') == 'Healthcare' }}>Healthcare</option>
+                <option value="Finance" {{ 'selected' if filters.get('industry') == 'Finance' }}>Finance</option>
+                <option value="Retail" {{ 'selected' if filters.get('industry') == 'Retail' }}>Retail</option>
+                <option value="Manufacturing" {{ 'selected' if filters.get('industry') == 'Manufacturing' }}>Manufacturing</option>
+                <option value="Legal" {{ 'selected' if filters.get('industry') == 'Legal' }}>Legal</option>
+                <option value="Education" {{ 'selected' if filters.get('industry') == 'Education' }}>Education</option>
+                <option value="Construction" {{ 'selected' if filters.get('industry') == 'Construction' }}>Construction</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="service_tier" class="form-label">Service Tier</label>
+            <select class="form-select" id="service_tier" name="service_tier">
+                <option value="">All Tiers</option>
+                <option value="Basic" {{ 'selected' if filters.get('service_tier') == 'Basic' }}>Basic</option>
+                <option value="Standard" {{ 'selected' if filters.get('service_tier') == 'Standard' }}>Standard</option>
+                <option value="Premium" {{ 'selected' if filters.get('service_tier') == 'Premium' }}>Premium</option>
+                <option value="Enterprise" {{ 'selected' if filters.get('service_tier') == 'Enterprise' }}>Enterprise</option>
+            </select>
+        </div>
+        <div class="col-md-3 align-self-end">
+            <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Industry</th>
+                        <th>Service Tier</th>
+                        <th>Monthly Revenue</th>
+                        <th>Status</th>
+                        <th>Satisfaction</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client in clients %}
+                    <tr>
+                        <td>{{ client.name }}</td>
+                        <td>{{ client.industry }}</td>
+                        <td><span class="badge bg-info">{{ client.service_tier }}</span></td>
+                        <td>${{ "{:,.2f}".format(client.monthly_revenue) }}</td>
+                        <td>
+                            {% if client.status == 'Active' %}
+                                <span class="badge bg-success">Active</span>
+                            {% elif client.status == 'Inactive' %}
+                                <span class="badge bg-warning">Inactive</span>
+                            {% else %}
+                                <span class="badge bg-danger">Churned</span>
+                            {% endif %}
+                        </td>
+
+<td>
+    <div class="d-flex align-items-center">
+        <span class="me-2">{{ client.satisfaction_score }}/5</span>
+        <div class="text-warning">
+            {% for i in range(5) %}
+                {% if i < client.satisfaction_score %}
+                    ★
+                {% else %}
+                    ☆
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</td>
+
+                        <td>
+                            <div class="btn-group">
+                                <a href="{{ url_for('edit_client', client_id=client.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('delete_client', client_id=client.id) }}" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this client?')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,511 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-3 mb-3 border-bottom">
+    <h1 class="h2">Reports & Analytics</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="generateAllReports()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh All
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Report Cards -->
+<div class="row">
+    <!-- Client Performance Report -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h5 class="card-title">
+                        <i class="bi bi-people text-primary"></i> Client Performance
+                    </h5>
+                    <span class="badge bg-primary" id="client-count">0</span>
+                </div>
+                <p class="card-text">Detailed analysis of client profitability, satisfaction, and health scores.</p>
+                <div class="btn-group w-100">
+                    <button class="btn btn-outline-primary btn-sm" onclick="generateReport('client-performance')">
+                        <i class="bi bi-eye"></i> View
+                    </button>
+                    <button class="btn btn-outline-success btn-sm" onclick="exportReport('client-performance', 'csv')">
+                        <i class="bi bi-download"></i> CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Summary Report -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-cash-coin text-success"></i> Financial Summary
+                </h5>
+                <p class="card-text">Executive summary of revenue, costs, profitability, and financial metrics.</p>
+                <div class="btn-group w-100">
+                    <button class="btn btn-outline-primary btn-sm" onclick="generateReport('financial-summary')">
+                        <i class="bi bi-eye"></i> View
+                    </button>
+                    <button class="btn btn-outline-success btn-sm" onclick="exportReport('financial-summary', 'csv')">
+                        <i class="bi bi-download"></i> CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Software Utilization Report -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h5 class="card-title">
+                        <i class="bi bi-cpu text-warning"></i> Software Utilization
+                    </h5>
+                    <span class="badge bg-warning" id="software-count">0</span>
+                </div>
+                <p class="card-text">Software license utilization, waste analysis, and optimization opportunities.</p>
+                <div class="btn-group w-100">
+                    <button class="btn btn-outline-primary btn-sm" onclick="generateReport('software-utilization')">
+                        <i class="bi bi-eye"></i> View
+                    </button>
+                    <button class="btn btn-outline-success btn-sm" onclick="exportReport('software-utilization', 'csv')">
+                        <i class="bi bi-download"></i> CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales Opportunity Report -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h5 class="card-title">
+                        <i class="bi bi-graph-up text-info"></i> Sales Opportunities
+                    </h5>
+                    <span class="badge bg-info" id="opportunity-count">0</span>
+                </div>
+                <p class="card-text">Upsell, cross-sell, and growth opportunities with existing clients.</p>
+                <div class="btn-group w-100">
+                    <button class="btn btn-outline-primary btn-sm" onclick="generateReport('sales-opportunity')">
+                        <i class="bi bi-eye"></i> View
+                    </button>
+                    <button class="btn btn-outline-success btn-sm" onclick="exportReport('sales-opportunity', 'csv')">
+                        <i class="bi bi-download"></i> CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- IT Optimization Report -->
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h5 class="card-title">
+                        <i class="bi bi-gear text-danger"></i> IT Optimization
+                    </h5>
+                    <span class="badge bg-danger" id="optimization-count">0</span>
+                </div>
+                <p class="card-text">Cost optimization, contract negotiation, and efficiency improvements.</p>
+                <div class="btn-group w-100">
+                    <button class="btn btn-outline-primary btn-sm" onclick="generateReport('it-optimization')">
+                        <i class="bi bi-eye"></i> View
+                    </button>
+                    <button class="btn btn-outline-success btn-sm" onclick="exportReport('it-optimization', 'csv')">
+                        <i class="bi bi-download"></i> CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Results Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Report Results</h5>
+                <div>
+                    <span class="badge bg-secondary me-2" id="report-type">No Report Selected</span>
+                    <span class="badge bg-light text-dark" id="generated-date">-</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="report-summary" class="mb-4">
+                    <!-- Summary will be loaded here -->
+                </div>
+                <div id="report-results">
+                    <div class="text-center text-muted py-5">
+                        <i class="bi bi-graph-up display-4"></i>
+                        <h4>No Report Generated</h4>
+                        <p>Select a report from above to view results</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Global variable to store current report data
+let currentReportData = null;
+
+// Initialize report counts
+document.addEventListener('DOMContentLoaded', function() {
+    loadReportCounts();
+});
+
+async function loadReportCounts() {
+    try {
+        // Load client count
+        const clientsResponse = await fetch('/api/client-profitability');
+        const clients = await clientsResponse.json();
+        document.getElementById('client-count').textContent = clients.length;
+
+        // Load software count
+        const softwareResponse = await fetch('/api/software-optimization');
+        const software = await softwareResponse.json();
+        document.getElementById('software-count').textContent = software.length;
+
+        // Load opportunity count
+        const opportunityResponse = await fetch('/api/predictive-insights');
+        const opportunities = await opportunityResponse.json();
+        document.getElementById('opportunity-count').textContent = opportunities.optimization_opportunities.length;
+
+        // Load optimization count
+        document.getElementById('optimization-count').textContent = software.filter(s => s.utilization_rate < 70).length;
+
+    } catch (error) {
+        console.error('Error loading report counts:', error);
+    }
+}
+
+async function generateReport(reportType) {
+    try {
+        showLoading();
+
+        const response = await fetch(`/api/generate-report/${reportType}`);
+        const data = await response.json();
+
+        if (response.ok) {
+            currentReportData = data;
+            displayReportResults(data);
+        } else {
+            throw new Error(data.error || 'Failed to generate report');
+        }
+    } catch (error) {
+        showError(`Error generating report: ${error.message}`);
+    } finally {
+        hideLoading();
+    }
+}
+
+function displayReportResults(reportData) {
+    // Update report header
+    const reportTypeMap = {
+        'client_performance': 'Client Performance',
+        'financial_summary': 'Financial Summary', 
+        'software_utilization': 'Software Utilization',
+        'sales_opportunity': 'Sales Opportunities',
+        'it_optimization': 'IT Optimization'
+    };
+
+    document.getElementById('report-type').textContent = reportTypeMap[reportData.report_type] || reportData.report_type;
+    document.getElementById('generated-date').textContent = reportData.summary?.generated_date || 'Just now';
+
+    // Display summary
+    displayReportSummary(reportData);
+
+    // Display data
+    displayReportData(reportData);
+}
+
+function displayReportSummary(reportData) {
+    const summaryDiv = document.getElementById('report-summary');
+    let summaryHTML = '<div class="row">';
+
+    if (reportData.report_type === 'client_performance') {
+        summaryHTML += `
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h3 class="text-primary">$${Math.round(reportData.summary.total_revenue).toLocaleString()}</h3>
+                        <small class="text-muted">Total Monthly Revenue</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h3 class="text-success">${reportData.summary.active_clients}</h3>
+                        <small class="text-muted">Active Clients</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h3 class="text-info">${reportData.summary.avg_satisfaction.toFixed(1)}/5</h3>
+                        <small class="text-muted">Avg Satisfaction</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h3 class="text-warning">$${Math.round(reportData.summary.total_profit).toLocaleString()}</h3>
+                        <small class="text-muted">Monthly Profit</small>
+                    </div>
+                </div>
+            </div>
+        `;
+    } else if (reportData.report_type === 'software_utilization') {
+        summaryHTML += `
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h3 class="text-primary">${reportData.summary.total_software_assets}</h3>
+                        <small class="text-muted">Software Assets</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h3 class="text-success">$${Math.round(reportData.summary.total_monthly_cost).toLocaleString()}</h3>
+                        <small class="text-muted">Monthly Cost</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h3 class="text-danger">$${Math.round(reportData.summary.total_potential_savings).toLocaleString()}</h3>
+                        <small class="text-muted">Potential Savings</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-light">
+                    <div class="card-body text-center">
+                        <h3 class="text-warning">${reportData.summary.avg_utilization_rate.toFixed(1)}%</h3>
+                        <small class="text-muted">Avg Utilization</small>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    // Add other report types...
+
+    summaryHTML += '</div>';
+    summaryDiv.innerHTML = summaryHTML;
+}
+
+function displayReportData(reportData) {
+    const resultsDiv = document.getElementById('report-results');
+
+    if (reportData.report_type === 'client_performance') {
+        let tableHTML = `
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Industry</th>
+                            <th>Service Tier</th>
+                            <th>Revenue</th>
+                            <th>Profit</th>
+                            <th>Satisfaction</th>
+                            <th>Health Score</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        reportData.data.forEach(client => {
+            const healthClass = client.health_status === 'Excellent' ? 'success' : 
+                              client.health_status === 'Good' ? 'info' :
+                              client.health_status === 'Fair' ? 'warning' : 'danger';
+
+            tableHTML += `
+                <tr>
+                    <td><strong>${client.client_name}</strong></td>
+                    <td>${client.industry}</td>
+                    <td><span class="badge bg-secondary">${client.service_tier}</span></td>
+                    <td>$${client.monthly_revenue.toLocaleString()}</td>
+                    <td>$${Math.round(client.monthly_profit).toLocaleString()}</td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <span class="me-2">${client.satisfaction_score}/5</span>
+                            <div class="text-warning">
+                                ${'★'.repeat(Math.floor(client.satisfaction_score))}${'☆'.repeat(5-Math.floor(client.satisfaction_score))}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge bg-${healthClass}">${client.health_score} - ${client.health_status}</span>
+                    </td>
+                    <td>
+                        <span class="badge ${client.status === 'Active' ? 'bg-success' : 'bg-secondary'}">${client.status}</span>
+                    </td>
+                </tr>
+            `;
+        });
+
+        tableHTML += `
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-3 text-muted">
+                Showing ${reportData.total_records} clients • Generated ${reportData.summary.generated_date}
+            </div>
+        `;
+
+        resultsDiv.innerHTML = tableHTML;
+    } else if (reportData.report_type === 'software_utilization') {
+        let tableHTML = `
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Software</th>
+                            <th>Department</th>
+                            <th>Utilization</th>
+                            <th>Monthly Cost</th>
+                            <th>Potential Savings</th>
+                            <th>Priority</th>
+                            <th>Renewal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        reportData.data.forEach(software => {
+            const priorityClass = software.optimization_priority === 'High' ? 'danger' :
+                                software.optimization_priority === 'Medium' ? 'warning' : 'success';
+
+            tableHTML += `
+                <tr>
+                    <td><strong>${software.software_name}</strong><br><small class="text-muted">${software.vendor}</small></td>
+                    <td><span class="badge bg-primary">${software.department}</span></td>
+                    <td>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar 
+                                ${parseFloat(software.utilization_rate) >= 80 ? 'bg-success' :
+                                  parseFloat(software.utilization_rate) >= 60 ? 'bg-info' :
+                                  parseFloat(software.utilization_rate) >= 40 ? 'bg-warning' : 'bg-danger'}" 
+                                role="progressbar" 
+                                style="width: ${software.utilization_rate}"
+                                aria-valuenow="${parseFloat(software.utilization_rate)}" 
+                                aria-valuemin="0" 
+                                aria-valuemax="100">
+                                ${software.utilization_rate}
+                            </div>
+                        </div>
+                        <small class="text-muted">${software.active_users}/${software.total_licenses} users</small>
+                    </td>
+                    <td>$${software.monthly_cost.toLocaleString()}</td>
+                    <td class="text-danger">$${Math.round(software.potential_savings).toLocaleString()}</td>
+                    <td><span class="badge bg-${priorityClass}">${software.optimization_priority}</span></td>
+                    <td>${software.renewal_alert || software.renewal_date || '-'}</td>
+                </tr>
+            `;
+        });
+
+        tableHTML += `
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-3 text-muted">
+                Showing ${reportData.total_records} software assets • Generated ${reportData.summary.generated_date}
+            </div>
+        `;
+
+        resultsDiv.innerHTML = tableHTML;
+    }
+    // Add other report types display logic...
+}
+
+async function exportReport(reportType, formatType) {
+    try {
+        showLoading();
+
+        const response = await fetch(`/api/export-report/${reportType}/${formatType}`);
+
+        if (response.ok) {
+            // Trigger download
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = response.headers.get('Content-Disposition')?.split('filename=')[1] || `${reportType}.${formatType}`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+
+            showSuccess('Report exported successfully!');
+        } else {
+            const error = await response.json();
+            throw new Error(error.error || 'Export failed');
+        }
+    } catch (error) {
+        showError(`Error exporting report: ${error.message}`);
+    } finally {
+        hideLoading();
+    }
+}
+
+function generateAllReports() {
+    // Generate all reports sequentially
+    const reports = ['client-performance', 'financial-summary', 'software-utilization', 'sales-opportunity', 'it-optimization'];
+
+    showLoading();
+
+    let currentIndex = 0;
+
+    function generateNextReport() {
+        if (currentIndex < reports.length) {
+            generateReport(reports[currentIndex]).finally(() => {
+                currentIndex++;
+                setTimeout(generateNextReport, 1000); // Wait 1 second between reports
+            });
+        } else {
+            hideLoading();
+            showSuccess('All reports refreshed!');
+        }
+    }
+
+    generateNextReport();
+}
+
+// Utility functions for notifications
+function showLoading() {
+    // You can implement a loading spinner here
+    console.log('Loading...');
+}
+
+function hideLoading() {
+    console.log('Loading complete');
+}
+
+function showSuccess(message) {
+    flash(message, 'success'); // Assuming you have a flash function
+}
+
+function showError(message) {
+    flash(message, 'danger'); // Assuming you have a flash function
+}
+</script>
+{% endblock %}

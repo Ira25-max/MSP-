@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+    # In dashboard.html - add this at the beginning of the content block
+{% if not has_data %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-graph-up display-1 text-primary mb-3"></i>
+                <h2>Welcome to MSP Intelligence</h2>
+                <p class="lead text-muted mb-4">Get started by adding your first client or software asset to begin tracking your MSP performance.</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('add_client') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-people"></i> Add First Client
+                    </a>
+                    <a href="{{ url_for('add_software') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-cpu"></i> Add First Software
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<!-- Existing dashboard content here -->
+{% endif %}
+
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-3 mb-3 border-bottom">
+    <h1 class="h2">Dashboard</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary">Share</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary">Export</button>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle">
+            <i class="bi bi-calendar"></i> This week
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="stat-number" id="total-revenue">$0</div>
+            <div class="stat-label">Monthly Revenue</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="stat-number" id="active-clients">0</div>
+            <div class="stat-label">Active Clients</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="stat-number" id="avg-profit-margin">0%</div>
+            <div class="stat-label">Avg Profit Margin</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="stat-number" id="software-waste">$0</div>
+            <div class="stat-label">Software Waste/Month</div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Revenue Trends</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Department Spending</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="departmentChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Top Clients by Profitability</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="clients-table">
+                        <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Monthly Revenue</th>
+                                <th>Profit</th>
+                                <th>Margin</th>
+                                <th>Health Score</th>
+                                <th>Satisfaction</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadDashboardData();
+    loadRevenueChart();
+    loadDepartmentChart();
+});
+
+async function loadDashboardData() {
+    try {
+        const response = await fetch('/api/client-profitability');
+        const clients = await response.json();
+
+        // Calculate summary stats
+        const totalRevenue = clients.reduce((sum, c) => sum + c.revenue, 0);
+        const activeClients = clients.length;
+        const avgMargin = clients.reduce((sum, c) => sum + c.profit_margin, 0) / clients.length;
+
+        document.getElementById('total-revenue').textContent = 
+            '$' + totalRevenue.toLocaleString();
+        document.getElementById('active-clients').textContent = activeClients;
+        document.getElementById('avg-profit-margin').textContent = 
+            (avgMargin * 100).toFixed(1) + '%';
+
+        // Load software waste
+        const softwareResponse = await fetch('/api/software-optimization');
+        const software = await softwareResponse.json();
+        const totalWaste = software.reduce((sum, s) => sum + s.waste_cost, 0);
+        document.getElementById('software-waste').textContent = 
+            '$' + Math.round(totalWaste).toLocaleString();
+
+        // Populate clients table
+        const tbody = document.querySelector('#clients-table tbody');
+        clients.sort((a, b) => b.profit - a.profit).slice(0, 10).forEach(client => {
+            const row = tbody.insertRow();
+            row.innerHTML = `
+                <td>${client.name}</td>
+                <td>$${client.revenue.toLocaleString()}</td>
+                <td>$${Math.round(client.profit).toLocaleString()}</td>
+                <td>${(client.profit_margin * 100).toFixed(1)}%</td>
+                <td><span class="health-score ${getHealthClass(client.health_score)}">${Math.round(client.health_score)}</span></td>
+                <td>${client.satisfaction}/5</td>
+            `;
+        });
+
+    } catch (error) {
+        console.error('Error loading dashboard data:', error);
+    }
+}
+
+async function loadRevenueChart() {
+    try {
+        const response = await fetch('/api/revenue-trends');
+        const data = await response.json();
+
+        const ctx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.months,
+                datasets: [{
+                    label: 'Monthly Revenue',
+                    data: data.revenues,
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    } catch (error) {
+        console.error('Error loading revenue chart:', error);
+    }
+}
+
+async function loadDepartmentChart() {
+    try {
+        const response = await fetch('/api/department-spend');
+        const data = await response.json();
+
+        const ctx = document.getElementById('departmentChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: data.map(d => d.department),
+                datasets: [{
+                    data: data.map(d => d.total_spend),
+                    backgroundColor: [
+                        '#667eea', '#764ba2', '#f093fb', '#f5576c',
+                        '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': $' + context.raw.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    } catch (error) {
+        console.error('Error loading department chart:', error);
+    }
+}
+
+function getHealthClass(score) {
+    if (score >= 80) return 'health-excellent';
+    if (score >= 60) return 'health-good';
+    if (score >= 40) return 'health-fair';
+    return 'health-poor';
+}
+</script>
+{% endblock %}

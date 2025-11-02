@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-3 mb-3 border-bottom">
+    <h1 class="h2">{{ action }} Software Asset</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('software_page') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Software
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Software Name *</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ software.name if software else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="vendor" class="form-label">Vendor</label>
+                        <input type="text" class="form-control" id="vendor" name="vendor" 
+                               value="{{ software.vendor if software else '' }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="category" class="form-label">Category *</label>
+                        <select class="form-select" id="category" name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="Productivity" {{ 'selected' if software and software.category == 'Productivity' }}>Productivity</option>
+                            <option value="Design" {{ 'selected' if software and software.category == 'Design' }}>Design</option>
+                            <option value="CRM" {{ 'selected' if software and software.category == 'CRM' }}>CRM</option>
+                            <option value="Communication" {{ 'selected' if software and software.category == 'Communication' }}>Communication</option>
+                            <option value="Project Management" {{ 'selected' if software and software.category == 'Project Management' }}>Project Management</option>
+                            <option value="Analytics" {{ 'selected' if software and software.category == 'Analytics' }}>Analytics</option>
+                            <option value="Document Management" {{ 'selected' if software and software.category == 'Document Management' }}>Document Management</option>
+                            <option value="Security" {{ 'selected' if software and software.category == 'Security' }}>Security</option>
+                            <option value="Data Protection" {{ 'selected' if software and software.category == 'Data Protection' }}>Data Protection</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="monthly_cost" class="form-label">Monthly Cost ($) *</label>
+                        <input type="number" step="0.01" class="form-control" id="monthly_cost" name="monthly_cost" 
+                               value="{{ software.monthly_cost if software else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="department" class="form-label">Department *</label>
+                        <select class="form-select" id="department" name="department" required>
+                            <option value="">Select Department</option>
+                            <option value="IT" {{ 'selected' if software and software.department == 'IT' }}>IT</option>
+                            <option value="Marketing" {{ 'selected' if software and software.department == 'Marketing' }}>Marketing</option>
+                            <option value="Sales" {{ 'selected' if software and software.department == 'Sales' }}>Sales</option>
+                            <option value="HR" {{ 'selected' if software and software.department == 'HR' }}>HR</option>
+                            <option value="Development" {{ 'selected' if software and software.department == 'Development' }}>Development</option>
+                            <option value="Finance" {{ 'selected' if software and software.department == 'Finance' }}>Finance</option>
+                            <option value="Legal" {{ 'selected' if software and software.department == 'Legal' }}>Legal</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="licenses" class="form-label">Total Licenses *</label>
+                        <input type="number" class="form-control" id="licenses" name="licenses" 
+                               value="{{ software.licenses if software else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="active_users" class="form-label">Active Users *</label>
+                        <input type="number" class="form-control" id="active_users" name="active_users" 
+                               value="{{ software.active_users if software else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="renewal_date" class="form-label">Renewal Date *</label>
+                        <input type="date" class="form-control" id="renewal_date" name="renewal_date" 
+                               value="{{ software.renewal_date if software else '' }}" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="contract_details" class="form-label">Contract Details</label>
+                <textarea class="form-control" id="contract_details" name="contract_details" rows="3">{{ software.contract_details if software else '' }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Software</button>
+            <a href="{{ url_for('software_page') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
